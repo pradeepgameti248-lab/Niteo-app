@@ -130,6 +130,15 @@ input,select {
 </style>
 </head>
 <body>
+  <div id="loginScreen" style="position:fixed;inset:0;background:#07111f;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;">
+      <div style="background:#101f33;padding:25px;border-radius:16px;width:100%;max-width:380px;color:white;">
+          <h2>NITEO Admin Login</h2>
+              <input id="adminEmail" type="email" placeholder="Admin email" style="width:100%;padding:12px;margin:10px 0;">
+                  <input id="adminPassword" type="password" placeholder="Password" style="width:100%;padding:12px;margin:10px 0;">
+                      <button id="loginBtn" style="width:100%;padding:13px;background:#168cff;color:white;border:0;border-radius:8px;">Login</button>
+                          <p id="loginError"></p>
+                            </div>
+                            </div>
 
 <header>
   <div class="logo">NIT<span>EO</span></div>
@@ -287,6 +296,21 @@ function addDemoProduct() {
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const auth = getAuth(app);<!--  -->
+    const loginBtn = document.getElementById("loginBtn");
+
+    loginBtn.addEventListener("click", async () => {
+      const email = document.getElementById("adminEmail").value;
+        const password = document.getElementById("adminPassword").value;
+          const error = document.getElementById("loginError");
+
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                    document.getElementById("loginScreen").style.display = "none";
+                        error.textContent = "";
+                          } catch (e) {
+                              error.textContent = "Login failed. Check your details.";
+                                }
+                                });
     </script>
 </body>
 </html>
