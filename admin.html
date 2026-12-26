@@ -281,7 +281,7 @@ function addDemoProduct() {
 <script type="module">
     // Firebase connection will go here
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-    import { getFirestore } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+    import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
     const firebaseConfig = {
           apiKey: "AIzaSyBcuraqVf6k3YYX0Y7llOsKRsUqptMaNHs",
@@ -311,6 +311,49 @@ function addDemoProduct() {
                               error.textContent = "Login failed. Check your details.";
                                 }
                                 });
+
+  window.addDemoProduct = async function() {
+  const name = document.getElementById('productName').value.trim();
+  const price = Number(document.getElementById('productPrice').value);
+  const stock = Number(document.getElementById('productStock').value);
+  const message = document.getElementById('productMessage');
+
+  if (!name || document.getElementById('productPrice').value === '' ||
+      document.getElementById('productStock').value === '') {
+    message.textContent = 'Please fill in all three fields.';
+    return;
+  }
+
+  if (!Number.isFinite(price) || !Number.isFinite(stock) ||
+      price < 0 || stock < 0) {
+    message.textContent = 'Enter valid non-negative numbers.';
+    return;
+  }
+
+  if (!auth.currentUser) {
+    message.textContent = 'Please login first.';
+    return;
+  }
+
+  message.textContent = 'Saving product...';
+
+  try {
+    await addDoc(collection(db, 'products'), {
+      name: name,
+      price: price,
+      stock: stock
+    });
+
+    message.textContent = 'Product saved successfully!';
+    document.getElementById('productName').value = '';
+    document.getElementById('productPrice').value = '';
+    document.getElementById('productStock').value = '';
+
+  } catch (error) {
+    console.error(error);
+    message.textContent = 'Save failed. Check Firebase permissions.';
+  }
+};
     </script>
 </body>
 </html>
