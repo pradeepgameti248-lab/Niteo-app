@@ -281,7 +281,7 @@ function addDemoProduct() {
 <script type="module">
     // Firebase connection will go here
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-    import { getFirestore, collection, addDoc, getDocs } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, getDocs, updateDoc, doc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
     const firebaseConfig = {
           apiKey: "AIzaSyBcuraqVf6k3YYX0Y7llOsKRsUqptMaNHs",
@@ -378,25 +378,61 @@ window.loadProducts = async function() {
     list.innerHTML = '';
 
     snapshot.forEach((doc) => {
-      const product = doc.data();
-      const item = document.createElement('p');
+  const product = doc.data();
+  const item = document.createElement('div');
 
-      item.textContent =
-        product.name + ' — ₹' + product.price +
-        ' — Stock: ' + product.stock;
+  item.style.margin = '10px 0';
+  item.style.padding = '12px';
+  item.style.border = '1px solid #168cff';
+  item.style.borderRadius = '8px';
 
-      list.appendChild(item);
+  const details = document.createElement('p');
+  details.textContent =
+    product.name + ' — ₹' + product.price +
+    ' — Stock: ' + product.stock;
+
+  const editBtn = document.createElement('button');
+  editBtn.textContent = 'Edit';
+  editBtn.onclick = () => {
+    const newName = prompt('Product name:', product.name);
+    if (newName === null || !newName.trim()) return;
+
+    const newPrice = prompt('New price:', product.price);
+    if (newPrice === null) return;
+
+    const newStock = prompt('New stock:', product.stock);
+    if (newStock === null) return;
+
+    window.updateProduct(doc.id, newName.trim(),
+      Number(newPrice), Number(newStock));
+  };
+
+  item.appendChild(details);
+  item.appendChild(editBtn);
+  list.appendChild(item);
+});
+window.updateProduct = async function(id, name, price, stock) {
+  if (!Number.isFinite(price) || !Number.isFinite(stock) ||
+      price < 0 || stock < 0) {
+    alert('Please enter valid price and stock.');
+    return;
+  }
+
+  try {
+    await updateDoc(doc(db, 'products', id), {
+      name: name,
+      price: price,
+      stock: stock
     });
 
-    if (snapshot.empty) {
-      list.textContent = 'No products found.';
-    }
+    alert('Product updated successfully!');
+    await window.loadProducts();
 
   } catch (error) {
     console.error(error);
-    list.textContent = 'Could not load products.';
+    alert('Update failed. Check permissions.');
   }
 };
-</script>
+    </script>
 </body>
 </html>
