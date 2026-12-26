@@ -281,7 +281,7 @@ function addDemoProduct() {
 <script type="module">
     // Firebase connection will go here
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-    import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, getDocs } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
     const firebaseConfig = {
           apiKey: "AIzaSyBcuraqVf6k3YYX0Y7llOsKRsUqptMaNHs",
@@ -296,6 +296,16 @@ function addDemoProduct() {
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const auth = getAuth(app);
+  onAuthStateChanged(auth, (user) => {
+  const loginScreen = document.getElementById('loginScreen');
+
+  if (user) {
+    loginScreen.style.display = 'none';
+    window.loadProducts();
+  } else {
+    loginScreen.style.display = 'flex';
+  }
+});
     const loginBtn = document.getElementById("loginBtn");
 
     loginBtn.addEventListener("click", async () => {
@@ -345,6 +355,7 @@ function addDemoProduct() {
     });
 
     message.textContent = 'Product saved successfully!';
+    await window.loadProducts();
     document.getElementById('productName').value = '';
     document.getElementById('productPrice').value = '';
     document.getElementById('productStock').value = '';
@@ -354,6 +365,38 @@ function addDemoProduct() {
     message.textContent = 'Save failed. Check Firebase permissions.';
   }
 };
-    </script>
+window.loadProducts = async function() {
+  window.addEventListener('load', () => {
+  window.loadProducts();
+});
+  const list = document.getElementById('productList');
+  list.innerHTML = 'Loading products...';
+
+  try {
+    const snapshot = await getDocs(collection(db, 'products'));
+
+    list.innerHTML = '';
+
+    snapshot.forEach((doc) => {
+      const product = doc.data();
+      const item = document.createElement('p');
+
+      item.textContent =
+        product.name + ' — ₹' + product.price +
+        ' — Stock: ' + product.stock;
+
+      list.appendChild(item);
+    });
+
+    if (snapshot.empty) {
+      list.textContent = 'No products found.';
+    }
+
+  } catch (error) {
+    console.error(error);
+    list.textContent = 'Could not load products.';
+  }
+};
+</script>
 </body>
 </html>
